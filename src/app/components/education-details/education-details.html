@@ -1,0 +1,30 @@
+@for (group of entries().controls; track group; let i = $index) {
+  <fieldset class="entry" [formGroup]="group" animate.leave="fade-out">
+    <legend>Qualification {{ i + 1 }}</legend>
+    <div class="grid">
+<div class="field">
+  <label [for]="'degree' + i">Degree</label>
+  <input [id]="'degree' + i" type="text" formControlName="degree"  [class.bad]="error(group.get('degree'), 'Degree')" />
+  @if (error(group.get('degree'), 'Degree'); as text) { <small class="msg">{{ text }}</small> }
+</div>
+<div class="field">
+  <label [for]="'institution' + i">Institution</label>
+  <input [id]="'institution' + i" type="text" formControlName="institution"  [class.bad]="error(group.get('institution'), 'Institution')" />
+  @if (error(group.get('institution'), 'Institution'); as text) { <small class="msg">{{ text }}</small> }
+</div>
+<div class="field">
+  <label [for]="'passingYear' + i">Passing year</label>
+  <input [id]="'passingYear' + i" type="number" formControlName="passingYear"  [class.bad]="error(group.get('passingYear'), 'Passing year')" />
+  @if (error(group.get('passingYear'), 'Passing year'); as text) { <small class="msg">{{ text }}</small> }
+</div>
+<div class="field">
+  <label [for]="'percentage' + i">Percentage</label>
+  <input [id]="'percentage' + i" type="number" formControlName="percentage" step="0.01" [class.bad]="error(group.get('percentage'), 'Percentage')" />
+  @if (error(group.get('percentage'), 'Percentage'); as text) { <small class="msg">{{ text }}</small> }
+</div>
+    </div>
+    <button type="button" class="btn danger small" (click)="remove(i)" [disabled]="entries().length === 1"
+      [attr.aria-label]="'Remove qualification ' + (i + 1)">Remove</button>
+  </fieldset>
+}
+<button type="button" class="btn dashed" (click)="add()">+ Add qualification</button>

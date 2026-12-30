@@ -1,0 +1,65 @@
+<div class="page-head">
+  <h1>Basic registration</h1>
+  <p>A template-driven forms example. These entries are not added to the employee records.</p>
+</div>
+
+<form class="card" #f="ngForm" appPasswordMatch (ngSubmit)="onSubmit(f)" novalidate>
+  <div class="grid">
+<div class="field">
+  <label for="fullName">Full name</label>
+  <input id="fullName" name="fullName" type="text" [(ngModel)]="model.fullName" #fullName="ngModel" required minlength="3" pattern=".*\S.*"
+    [class.bad]="error(fullName, 'Full name')" />
+  @if (error(fullName, 'Full name'); as text) { <small class="msg">{{ text }}</small> }
+</div>
+<div class="field">
+  <label for="email">Email</label>
+  <input id="email" name="email" type="email" [(ngModel)]="model.email" #email="ngModel" required email pattern="[^@\s]+@[^@\s]+\.[^@\s]{2,}"
+    [class.bad]="error(email, 'Email')" />
+  @if (error(email, 'Email'); as text) { <small class="msg">{{ text }}</small> }
+</div>
+<div class="field">
+  <label for="phone">Phone number</label>
+  <input id="phone" name="phone" type="tel" [(ngModel)]="model.phone" #phone="ngModel" required pattern="[6-9][0-9]{9}"
+    [class.bad]="error(phone, 'Phone number')" />
+  @if (error(phone, 'Phone number'); as text) { <small class="msg">{{ text }}</small> }
+</div>
+<div class="field">
+  <label for="password">Password</label>
+  <input id="password" name="password" type="password" [(ngModel)]="model.password" #password="ngModel" required minlength="8" autocomplete="new-password"
+    [class.bad]="error(password, 'Password')" />
+  @if (error(password, 'Password'); as text) { <small class="msg">{{ text }}</small> }
+</div>
+<div class="field">
+  <label for="confirmPassword">Confirm password</label>
+  <input id="confirmPassword" name="confirmPassword" type="password" [(ngModel)]="model.confirmPassword"
+    #confirm="ngModel" required autocomplete="new-password"
+    [class.bad]="confirm.touched && (confirm.invalid || f.hasError('passwordMismatch'))" />
+  @if (error(confirm, 'Confirm password'); as text) {
+    <small class="msg">{{ text }}</small>
+  } @else if (confirm.touched && f.hasError('passwordMismatch')) {
+    <small class="msg">Passwords do not match.</small>
+  }
+</div>
+  </div>
+  <!-- Keeps focus in the field, so a new error message cannot move a button mid-click. -->
+  <div class="actions" (mousedown)="$event.preventDefault()">
+    <button type="button" class="btn ghost" (click)="reset(f)">Reset</button>
+    <span class="spacer"></span>
+    <button type="submit" class="btn primary">Submit</button>
+  </div>
+</form>
+
+@if (entries().length) {
+  <div class="card table-wrap">
+    <table>
+      <thead><tr><th>Name</th><th>Email</th><th>Phone</th></tr></thead>
+      <tbody>
+        @for (e of entries(); track $index) {
+          <tr class="row-in" [style.animation-delay.ms]="$index * 70">
+            <td>{{ e.fullName }}</td><td>{{ e.email }}</td><td>{{ e.phone }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

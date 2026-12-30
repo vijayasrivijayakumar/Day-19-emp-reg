@@ -1,0 +1,142 @@
+<form class="card" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+  <ol class="stepper">
+    @for (name of steps; track name; let i = $index) {
+      <li [class.current]="step() === i" [class.done]="step() > i" [class.invalid]="stepInvalid(i)">
+        <button type="button" (click)="goTo(i)" [attr.aria-current]="step() === i ? 'step' : null">
+          <span>{{ i + 1 }}</span> {{ name }}
+        </button>
+      </li>
+    }
+  </ol>
+  <div class="bar"><div [style.width.%]="((step() + 1) / steps.length) * 100"></div></div>
+  <p class="flow-status" aria-live="polite">Step {{ step() + 1 }} of {{ steps.length }} · {{ steps[step()] }}</p>
+
+  <section class="step" [class.forward]="direction() === 'forward'" [class.back]="direction() === 'back'"
+    [hidden]="step() !== 0" formGroupName="personal">
+    <h2>Personal information</h2>
+    <div class="grid">
+<div class="field">
+  <label for="fullName">Full name</label>
+  <input id="fullName" type="text" formControlName="fullName" autocomplete="off" [class.bad]="error(form.controls.personal.controls.fullName, 'Full name')" />
+  @if (error(form.controls.personal.controls.fullName, 'Full name'); as text) { <small class="msg">{{ text }}</small> }
+</div>
+<div class="field">
+  <label for="email">Email</label>
+  <input id="email" type="email" formControlName="email"  [class.bad]="error(form.controls.personal.controls.email, 'Email')" />
+  @if (error(form.controls.personal.controls.email, 'Email'); as text) { <small class="msg">{{ text }}</small> }
+</div>
+<div class="field">
+  <label for="phone">Phone number</label>
+  <input id="phone" type="tel" formControlName="phone" inputmode="numeric" [class.bad]="error(form.controls.personal.controls.phone, 'Phone number')" />
+  @if (error(form.controls.personal.controls.phone, 'Phone number'); as text) { <small class="msg">{{ text }}</small> }
+</div>
+<div class="field">
+  <label for="gender">Gender</label>
+  <select id="gender" formControlName="gender" [class.bad]="error(form.controls.personal.controls.gender, 'Gender')">
+    <option value="">Select</option>
+    @for (o of genders; track o) { <option [value]="o">{{ o }}</option> }
+  </select>
+  @if (error(form.controls.personal.controls.gender, 'Gender'); as text) { <small class="msg">{{ text }}</small> }
+</div>
+<div class="field">
+  <label for="dob">Date of birth</label>
+  <input id="dob" type="date" formControlName="dob" [max]="latestDob" [class.bad]="error(form.controls.personal.controls.dob, 'Date of birth')" />
+  @if (error(form.controls.personal.controls.dob, 'Date of birth'); as text) { <small class="msg">{{ text }}</small> }
+</div>
+<div class="field">
+  <label for="address">Address</label>
+  <input id="address" type="text" formControlName="address"  [class.bad]="error(form.controls.personal.controls.address, 'Address')" />
+  @if (error(form.controls.personal.controls.address, 'Address'); as text) { <small class="msg">{{ text }}</small> }
+</div>
+    </div>
+  </section>
+
+  <section class="step" [class.forward]="direction() === 'forward'" [class.back]="direction() === 'back'"
+    [hidden]="step() !== 1" formGroupName="professional">
+    <h2>Professional information</h2>
+    <div class="grid">
+<div class="field">
+  <label for="department">Department</label>
+  <select id="department" formControlName="department" [class.bad]="error(form.controls.professional.controls.department, 'Department')">
+    <option value="">Select</option>
+    @for (o of departments; track o) { <option [value]="o">{{ o }}</option> }
+  </select>
+  @if (error(form.controls.professional.controls.department, 'Department'); as text) { <small class="msg">{{ text }}</small> }
+</div>
+<div class="field">
+  <label for="designation">Designation</label>
+  <input id="designation" type="text" formControlName="designation"  [class.bad]="error(form.controls.professional.controls.designation, 'Designation')" />
+  @if (error(form.controls.professional.controls.designation, 'Designation'); as text) { <small class="msg">{{ text }}</small> }
+</div>
+<div class="field">
+  <label for="employmentType">Employment type</label>
+  <select id="employmentType" formControlName="employmentType" [class.bad]="error(form.controls.professional.controls.employmentType, 'Employment type')">
+    <option value="">Select</option>
+    @for (o of types; track o) { <option [value]="o">{{ o }}</option> }
+  </select>
+  @if (error(form.controls.professional.controls.employmentType, 'Employment type'); as text) { <small class="msg">{{ text }}</small> }
+</div>
+<div class="field">
+  <label for="salary">Annual salary (₹)</label>
+  <input id="salary" type="number" formControlName="salary"  [class.bad]="error(form.controls.professional.controls.salary, 'Annual salary (₹)')" />
+  @if (error(form.controls.professional.controls.salary, 'Annual salary (₹)'); as text) { <small class="msg">{{ text }}</small> }
+</div>
+<div class="field">
+  <label for="joiningDate">Joining date</label>
+  <input id="joiningDate" type="date" formControlName="joiningDate" [max]="today" [class.bad]="error(form.controls.professional.controls.joiningDate, 'Joining date')" />
+  @if (error(form.controls.professional.controls.joiningDate, 'Joining date'); as text) { <small class="msg">{{ text }}</small> }
+</div>
+    </div>
+  </section>
+
+  <section class="step" [class.forward]="direction() === 'forward'" [class.back]="direction() === 'back'"
+    [hidden]="step() !== 2">
+    <h2>Educational qualifications</h2>
+    <app-education-details [entries]="form.controls.education" />
+  </section>
+
+  @if (!isEdit) {
+  <section class="step" [class.forward]="direction() === 'forward'" [class.back]="direction() === 'back'"
+    [hidden]="step() !== 3" formGroupName="account">
+    <h2>Account password</h2>
+    <div class="grid">
+<div class="field">
+  <label for="password">Password</label>
+  <input id="password" type="password" formControlName="password" autocomplete="new-password" [class.bad]="error(form.controls.account.controls.password, 'Password')" />
+  @if (error(form.controls.account.controls.password, 'Password'); as text) { <small class="msg">{{ text }}</small> }
+</div>
+<div class="field">
+  <label for="confirmPassword">Confirm password</label>
+  <input id="confirmPassword" type="password" formControlName="confirmPassword" autocomplete="new-password"
+    [class.bad]="form.controls.account.controls.confirmPassword.touched && (form.controls.account.controls.confirmPassword.invalid || form.controls.account.hasError('passwordMismatch'))" />
+  @if (error(form.controls.account.controls.confirmPassword, 'Confirm password'); as text) {
+    <small class="msg">{{ text }}</small>
+  } @else if (form.controls.account.controls.confirmPassword.touched && form.controls.account.hasError('passwordMismatch')) {
+    <small class="msg">Passwords do not match.</small>
+  }
+</div>
+<p class="note">Use 8-20 characters. The password is validated but not stored.</p>
+    </div>
+  </section>
+  }
+
+  <!-- Keeps focus in the field, so a new error message cannot move a button mid-click. -->
+  <div class="actions" (mousedown)="$event.preventDefault()">
+    <button type="button" class="btn ghost" (click)="onReset()">{{ isEdit ? 'Reset changes' : 'Reset form' }}</button>
+    <span class="spacer"></span>
+    @if (step() > 0) { <button type="button" class="btn ghost" (click)="previousStep()">Back</button> }
+    @if (step() < steps.length - 1) {
+      @if (isEdit) {
+        <button type="button" class="btn ghost" (click)="goTo(step() + 1)">Next</button>
+      } @else {
+        <!-- A submit button, so that pressing Enter also means "Next". -->
+        <button type="submit" class="btn primary">Next</button>
+      }
+    }
+    @if (isEdit) {
+      <button type="submit" class="btn primary">Save changes</button>
+    } @else if (step() === steps.length - 1) {
+      <button type="submit" class="btn primary">Register employee</button>
+    }
+  </div>
+</form>
